@@ -1,0 +1,18 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+> Append at the top. One bullet per logical change — describe WHAT and WHY, not commit messages.
+
+## 2026-06-02（库脚手架初始化：从零搭建 library）
+
+- **项目重启为组件库**：仓库此前仅有 `docs/` + 根 markdown（零代码）。本次按 WIP §3 build-out backlog 初始化 `@d-components/core`（v0.0.0、private、`type:module`）的构建脚手架。
+- **`package.json`**：声明 peerDependencies（`vue` ^3.4 / `primevue` ^4 / `@primevue/themes` ^4 / `tailwindcss` ^4），构建链路 devDependencies（`vite` / `@vitejs/plugin-vue` / `vue-tsc` / `typescript` / `vite-plugin-dts`）；`exports` 按 SPEC §16 暴露 `.`、`./data`、`./search-param`、`./display`、`./dialog` 子入口；库不打包任何 peer、不 ship CSS。
+- **`vite.config.ts`**：library 模式（`build.lib`，`formats:['es']`），多入口镜像 §16 边界，所有 peer（含 `primevue/*` 深层）externalize，`preserveModules` 保留模块结构利于 tree-shake，`vite-plugin-dts` 产出每模块 `.d.ts`（types are the product）。
+- **`tsconfig.json` / `tsconfig.node.json`**：strict 全开（`noUnusedLocals`、`noUncheckedIndexedAccess` 等），`@` → `./src` alias，`emitDeclarationOnly`（dts 交给插件）。
+- **源码骨架**：`src/index.ts` 顶层 barrel + `src/components/{data,search-param,display,dialog}/index.ts` 占位；各 index 注释固化 §16 依赖方向（`data/` 不得 import `search-param/` / `dialog/`）。`src/vite-env.d.ts` 提供 `*.vue` 模块声明。
+- **临时 `src/_smoke/`**：最小 SFC + 类型，仅用于验证 SFC 编译 / type-check / dts 三条链路；写首个真实组件（SPEC §17 step 1）前删除，刻意避开 §1.1 命名空间。
+- **repo 卫生**：`.gitignore`（node_modules / dist / .vite，忽略非 pnpm lockfile）、`README.md`（最小安装 + 开发说明，链向 SPEC）。
